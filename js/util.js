@@ -1,27 +1,40 @@
+const DEBOUNCE_DELAY = 500;
+const ALERT_REMOVE_DELAY = 5000;
+const ALERT_STYLES = {
+  position: 'fixed',
+  zIndex: '1000',
+  top: '0',
+  left: '0',
+  width: '100%',
+  boxSizing: 'border-box',
+  padding: '15px',
+  color: '#ffffff',
+  fontSize: '20px',
+  textAlign: 'center',
+  backgroundColor: '#d22856',
+};
+
 const isEscapeKey = (evt) => evt.key === 'Escape';
+
+const setModalVisibility = (modalElement, isVisible) => {
+  modalElement.classList.toggle('hidden', !isVisible);
+  document.body.classList.toggle('modal-open', isVisible);
+};
 
 const showAlert = (message) => {
   const alertElement = document.createElement('div');
   alertElement.classList.add('data-error');
+  alertElement.setAttribute('role', 'alert');
   alertElement.textContent = message;
-  alertElement.style.position = 'fixed';
-  alertElement.style.zIndex = '1000';
-  alertElement.style.top = '0';
-  alertElement.style.left = '0';
-  alertElement.style.width = '100%';
-  alertElement.style.padding = '15px';
-  alertElement.style.color = '#ffffff';
-  alertElement.style.textAlign = 'center';
-  alertElement.style.backgroundColor = '#d22856';
-
+  Object.assign(alertElement.style, ALERT_STYLES);
   document.body.append(alertElement);
 
   setTimeout(() => {
     alertElement.remove();
-  }, 5000);
+  }, ALERT_REMOVE_DELAY);
 };
 
-const debounce = (callback, timeoutDelay = 500) => {
+const debounce = (callback, timeoutDelay = DEBOUNCE_DELAY) => {
   let timeoutId;
 
   return (...args) => {
@@ -30,4 +43,4 @@ const debounce = (callback, timeoutDelay = 500) => {
   };
 };
 
-export { isEscapeKey, showAlert, debounce };
+export { isEscapeKey, setModalVisibility, showAlert, debounce };

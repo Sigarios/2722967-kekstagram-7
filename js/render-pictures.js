@@ -1,42 +1,53 @@
 import { openBigPicture } from './big-picture.js';
 
-const picturesContainer = document.querySelector('.pictures');
-const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
-
-const removePhotos = () => {
-  picturesContainer.querySelectorAll('.picture').forEach((picture) => {
-    picture.remove();
-  });
-};
+const picturesContainerElement = document.querySelector('.pictures');
+const pictureTemplateElement = document.querySelector('#picture').content.querySelector('.picture');
+const pictureElements = new Map();
 
 const createPictureElement = (photo) => {
-  const pictureElement = pictureTemplate.cloneNode(true);
-  const pictureImage = pictureElement.querySelector('.picture__img');
+  const pictureElement = pictureTemplateElement.cloneNode(true);
+  const imageElement = pictureElement.querySelector('.picture__img');
+  const likesElement = pictureElement.querySelector('.picture__likes');
+  const commentsElement = pictureElement.querySelector('.picture__comments');
 
   pictureElement.dataset.id = photo.id;
-  pictureImage.src = photo.url;
-  pictureImage.alt = photo.description;
-  pictureElement.querySelector('.picture__likes').textContent = photo.likes;
-  pictureElement.querySelector('.picture__comments').textContent = photo.comments.length;
+  imageElement.src = photo.url;
+  imageElement.alt = photo.description;
+  likesElement.textContent = photo.likes;
+  commentsElement.textContent = photo.comments.length;
 
-  pictureElement.addEventListener('click', (evt) => {
+  const onPictureClick = (evt) => {
     evt.preventDefault();
     openBigPicture(photo);
-  });
+  };
+
+  pictureElement.addEventListener('click', onPictureClick);
 
   return pictureElement;
+};
+
+const removePhotos = () => {
+  const renderedPictureElements = picturesContainerElement.querySelectorAll('.picture');
+  renderedPictureElements.forEach((pictureElement) => pictureElement.remove());
 };
 
 const renderPhotos = (photos) => {
   removePhotos();
 
-  const fragment = document.createDocumentFragment();
+  const picturesFragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
-    fragment.append(createPictureElement(photo));
+    let pictureElement = pictureElements.get(photo.id);
+
+    if (!pictureElement) {
+      pictureElement = createPictureElement(photo);
+      pictureElements.set(photo.id, pictureElement);
+    }
+
+    picturesFragment.append(pictureElement);
   });
 
-  picturesContainer.append(fragment);
+  picturesContainerElement.append(picturesFragment);
 };
 
 export { renderPhotos };
